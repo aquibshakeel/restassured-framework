@@ -1,0 +1,10 @@
+
+/build
+/.idea
+*.iml
+/.gradle
+/.settings
+/gradle
+/logs
+/allure-report
+/allure-results

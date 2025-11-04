@@ -1,0 +1,48 @@
+
+image: gradle:jdk21
+
+stages:
+  - build
+  - test
+  - report
+
+cache:
+  key: "$CI_COMMIT_REF_SLUG"
+  paths:
+    - .gradle/
+
+variables:
+  ALLURE_RESULTS_DIR: "build/allure-results"
+  ALLURE_REPORT_DIR: "build/allure-report"
+
+before_script:
+  - export GRADLE_USER_HOME=`pwd`/.gradle
+
+build:
+  stage: build
+  script:
+    - ./gradlew clean assemble -x test
+
+test:
+  stage: test
+  script:
+    - ./gradlew clean test
+  artifacts:
+    when: always
+    paths:
+      - build/allure-results
+      - build/extent-report.html
+    expire_in: 1 week
+
+allure-report:
+  stage: report
+  image: openjdk:21
+  script:
+    - apt-get update && apt-get install -y curl unzip
+    - curl -o allure.zip -Ls https://github.com/allure-framework/allure2/releases/download/2.25.0/allure-2.25.0.zip
+    - unzip -q allure.zip -d /opt/
+    - /opt/allure-2.25.0/bin/allure generate build/allure-results -o build/allure-report --clean
+  artifacts:
+    paths:
+      - build/allure-report
+    expire_in: 2 weeks
