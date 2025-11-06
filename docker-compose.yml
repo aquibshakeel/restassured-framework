@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  sonar:
+    image: sonarqube:lts-community
+    container_name: sonar
+    ports:
+      - "9000:9000"
+    environment:
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    networks:
+      - api-net
+
+  api-tests:
+    build: .
+    container_name: api-tests
+    depends_on:
+      - sonar
+    networks:
+      - api-net
+    environment:
+      SONAR_HOST_URL: "http://sonar:9000"
+      SONAR_LOGIN: "YOUR_SONAR_TOKEN" # replace with your token
+    command: >
+      gradle clean test sonarqube
+
+networks:
+  api-net:
+    driver: bridge
